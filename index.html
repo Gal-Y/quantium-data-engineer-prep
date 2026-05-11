@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Engineering Interview Prep Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to lesson</a>
+
+    <div class="app-shell">
+      <aside class="course-sidebar" aria-label="Interview prep navigation">
+        <div class="brand">
+          <span class="brand-mark">DE</span>
+          <div>
+            <h1>Interview Prep</h1>
+            <p>Graduate data engineering</p>
+          </div>
+        </div>
+
+        <div class="course-progress">
+          <div>
+            <span>Current lesson</span>
+            <strong id="topicCount">1 of 11</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span id="progressBar"></span>
+          </div>
+        </div>
+
+        <nav class="topic-list" id="topicList"></nav>
+      </aside>
+
+      <main class="lesson-shell" id="mainContent" tabindex="-1">
+        <header class="lesson-hero">
+          <div class="lesson-meta">
+            <span id="lessonKind">Core clause</span>
+            <span id="lessonStep">Rows</span>
+          </div>
+          <h2 id="topicTitle">SELECT</h2>
+          <p id="topicSummary"></p>
+          <div class="hero-actions">
+            <button class="ghost-button" id="jumpExample" type="button">See example</button>
+            <button class="primary-button" id="jumpPractice" type="button">Start practice</button>
+          </div>
+        </header>
+
+        <section class="lesson-section learn-section" aria-labelledby="learnHeading">
+          <div class="section-heading">
+            <span>1</span>
+            <div>
+              <p class="eyebrow">Learn</p>
+              <h3 id="learnHeading">Start with the idea</h3>
+            </div>
+          </div>
+          <p class="plain-english" id="plainEnglish"></p>
+          <div class="concept-grid" id="conceptCards"></div>
+        </section>
+
+        <section class="lesson-section dataset-section" aria-labelledby="datasetHeading">
+          <div class="section-heading">
+            <span>2</span>
+            <div>
+              <p class="eyebrow">Data Context</p>
+              <h3 id="datasetHeading">Understand the tables first</h3>
+            </div>
+          </div>
+
+          <div class="dataset-toolbar">
+            <div class="table-tabs" id="tableTabs" role="tablist" aria-label="Source tables"></div>
+            <p id="datasetNote"></p>
+          </div>
+
+          <div class="table-shell">
+            <div class="table-summary" id="tableSummary"></div>
+            <div class="table-scroll">
+              <table id="sourceTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="lesson-section example-section" id="exampleSection" aria-labelledby="exampleHeading">
+          <div class="section-heading">
+            <span>3</span>
+            <div>
+              <p class="eyebrow">Worked Example</p>
+              <h3 id="exampleHeading">Read the query from top to bottom</h3>
+            </div>
+          </div>
+
+          <div class="example-layout">
+            <article class="query-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow" id="artifactEyebrow">Query</p>
+                  <h4 id="queryCaption"></h4>
+                </div>
+                <button class="copy-button" id="copyBtn" type="button">Copy</button>
+              </div>
+              <pre class="sql-box"><code id="queryText"></code></pre>
+            </article>
+
+            <article class="result-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow" id="resultEyebrow">Result</p>
+                  <h4>Expected output</h4>
+                </div>
+                <strong id="resultMeta">4 rows</strong>
+              </div>
+              <div class="table-scroll">
+                <table id="resultTable"></table>
+              </div>
+            </article>
+          </div>
+
+          <div class="walkthrough-grid">
+            <div>
+              <p class="eyebrow">How to explain it</p>
+              <div class="step-list" id="executionSteps"></div>
+            </div>
+            <div>
+              <p class="eyebrow">Visual model</p>
+              <div class="visual-stage" id="transformVisual"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lesson-section join-section" id="joinLab" aria-labelledby="joinHeading">
+          <div class="section-heading">
+            <span>4</span>
+            <div>
+              <p class="eyebrow">Join Simulator</p>
+              <h3 id="joinHeading">Switch join types and watch the output</h3>
+            </div>
+          </div>
+
+          <div class="join-controls" id="joinControls" role="group" aria-label="Join type"></div>
+          <div class="join-lab-grid">
+            <div class="mini-table">
+              <h4>customers</h4>
+              <div class="table-scroll"><table id="customersTable"></table></div>
+            </div>
+            <div class="join-diagram" aria-label="Join overlap diagram">
+              <div class="circle circle-left"><span>customers</span></div>
+              <div class="circle circle-right"><span>orders</span></div>
+              <p id="joinNote"></p>
+            </div>
+            <div class="mini-table">
+              <h4>orders</h4>
+              <div class="table-scroll"><table id="ordersTable"></table></div>
+            </div>
+          </div>
+          <div class="joined-output">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Joined output</p>
+                <h4>Rows that survive</h4>
+              </div>
+              <strong id="joinResultMeta">3 rows</strong>
+            </div>
+            <div class="table-scroll"><table id="joinResultTable"></table></div>
+          </div>
+        </section>
+
+        <section class="lesson-section practice-section" id="practiceSection" aria-labelledby="practiceHeading">
+          <div class="section-heading">
+            <span id="practiceStepNumber">4</span>
+            <div>
+              <p class="eyebrow">Practice</p>
+              <h3 id="practiceHeading">Typed SQL practice</h3>
+            </div>
+          </div>
+
+          <div class="practice-card">
+            <div class="practice-topline">
+              <div>
+                <span id="practiceDifficulty">Warm-up</span>
+                <strong id="practiceProgress">Question 1 of 10</strong>
+              </div>
+              <div class="score-pill" id="scorePill">Score 0 / 0</div>
+            </div>
+
+            <div class="practice-meter" aria-hidden="true">
+              <span id="practiceMeter"></span>
+            </div>
+
+            <h4 id="practicePrompt"></h4>
+            <p class="practice-hint" id="practiceHint"></p>
+
+            <div class="practice-workbench">
+              <div class="editor-panel">
+                <div class="editor-head">
+                  <label for="sqlAnswer" id="editorLabel">Write SQL</label>
+                  <span id="attemptMeta">Not checked yet</span>
+                </div>
+                <textarea
+                  id="sqlAnswer"
+                  spellcheck="false"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  placeholder="Write your SQL answer here..."
+                  aria-describedby="practiceHint practiceFeedback"
+                ></textarea>
+                <div class="editor-actions">
+                  <button class="primary-button" id="checkQuery" type="button">Check query</button>
+                  <button class="ghost-button" id="showSolution" type="button">Show solution</button>
+                </div>
+              </div>
+
+              <div class="feedback-panel">
+                <div class="feedback-head">
+                  <div>
+                    <p class="eyebrow">Result</p>
+                    <h4 id="feedbackTitle">Submit to check</h4>
+                  </div>
+                  <strong id="practiceResultMeta">Hidden</strong>
+                </div>
+                <div class="quiz-status" id="quizStatus"></div>
+                <div class="check-list" id="checkList"></div>
+                <pre class="solution-box" id="solutionBox" hidden><code></code></pre>
+                <div class="table-scroll practice-result">
+                  <table id="practiceResultTable"></table>
+                </div>
+              </div>
+            </div>
+            <p class="practice-feedback" id="practiceFeedback" aria-live="polite"></p>
+
+            <div class="practice-actions">
+              <button class="ghost-button" id="restartPractice" type="button">Restart set</button>
+              <button class="primary-button" id="nextQuestion" type="button">Next question</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="lesson-footer">
+          <button class="ghost-button" id="prevTopic" type="button">Previous topic</button>
+          <button class="primary-button" id="nextTopic" type="button">Next topic</button>
+        </footer>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
