@@ -671,6 +671,7 @@ th.active-column {
   min-height: 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  white-space: pre-wrap;
 }
 
 .sql-keyword {

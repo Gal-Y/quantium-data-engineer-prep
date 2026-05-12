@@ -1782,6 +1782,65 @@ function highlightSql(sql) {
     .replace(/\b(\d+)\b/g, '<span class="sql-number">$1</span>');
 }
 
+function splitTopLevelCommas(value) {
+  const parts = [];
+  let current = "";
+  let depth = 0;
+  let quote = "";
+
+  for (const char of value) {
+    if (quote) {
+      current += char;
+      if (char === quote) quote = "";
+      continue;
+    }
+
+    if (char === "'" || char === '"') {
+      quote = char;
+      current += char;
+      continue;
+    }
+
+    if (char === "(") depth += 1;
+    if (char === ")") depth = Math.max(0, depth - 1);
+
+    if (char === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+      continue;
+    }
+
+    current += char;
+  }
+
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+function formatSqlForDisplay(sql) {
+  const compact = String(sql).replace(/\s+/g, " ").trim().replace(/;$/, "");
+  const match = /^select\s+(.+?)\s+from\s+(.+)$/i.exec(compact);
+
+  if (!match) return `${compact};`;
+
+  let selectBody = match[1].trim();
+  let selectLabel = "SELECT";
+  if (/^distinct\s+/i.test(selectBody)) {
+    selectLabel = "SELECT DISTINCT";
+    selectBody = selectBody.replace(/^distinct\s+/i, "");
+  }
+
+  const selectedColumns = splitTopLevelCommas(selectBody).map((column) => `  ${column}`).join(",\n");
+  let formatted = `${selectLabel}\n${selectedColumns}\nFROM ${match[2].trim()}`;
+
+  formatted = formatted
+    .replace(/\s+(FULL OUTER JOIN|LEFT JOIN|INNER JOIN|JOIN|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT)\s+/gi, (_, keyword) => `\n${keyword.toUpperCase()} `)
+    .replace(/\s+ON\s+/gi, "\n  ON ")
+    .replace(/\s+AND\s+/gi, "\n  AND ");
+
+  return `${formatted};`;
+}
+
 function renderTable(target, rows, activeColumns = [], rowClass = () => "") {
   if (!rows.length) {
     target.innerHTML = "<tbody><tr><td>No rows</td></tr></tbody>";
@@ -2124,7 +2183,7 @@ function renderPractice() {
   const passedChecks = visibleReport.results.filter((result) => result.passed).length;
   const totalChecks = visibleReport.results.length;
   const detailsAllowed = checked && (solved || attempts >= 2 || revealedSolution);
-  const resultUnlocked = solved || revealedSolution;
+  const resultUnlocked = isSqlPractice || solved || revealedSolution;
 
   els.practiceDifficulty.textContent = question.difficulty;
   els.practiceProgress.textContent = `Question ${practiceIndex + 1} of ${questions.length}`;
@@ -2132,7 +2191,7 @@ function renderPractice() {
   els.practiceMeter.style.width = `${(Math.min(completedQuestions, questions.length) / questions.length) * 100}%`;
   els.practicePrompt.textContent = question.prompt;
   els.practiceHint.textContent = isSqlPractice
-    ? "Write one complete SQL query using the lesson tables."
+    ? "Use the required output shown on the right, then write one complete SQL query."
     : "Write a concise interview answer in 2-4 sentences.";
   els.practiceHeading.textContent = isSqlPractice ? "Typed SQL practice" : "Scenario answer practice";
   els.editorLabel.textContent = isSqlPractice ? "Write SQL" : "Write answer";
@@ -2140,7 +2199,7 @@ function renderPractice() {
   els.sqlAnswer.placeholder = isSqlPractice ? "Write your SQL answer here..." : "Write your interview answer here...";
   els.sqlAnswer.value = typedSql;
   els.attemptMeta.textContent = attempts ? `${attempts} ${attempts === 1 ? "check" : "checks"}` : "Not checked yet";
-  els.feedbackTitle.textContent = !checked ? "Submit to check" : solved ? "Accepted" : revealedSolution ? "Solution revealed" : "Try again";
+  els.feedbackTitle.textContent = !checked ? (isSqlPractice ? "Required output" : "Submit to check") : solved ? "Accepted" : revealedSolution ? "Solution revealed" : "Try again";
   els.quizStatus.className = `quiz-status ${!checked ? "idle" : solved ? "accepted" : revealedSolution ? "revealed" : "rejected"}`;
   els.quizStatus.innerHTML = `
     <div>
@@ -2172,8 +2231,8 @@ function renderPractice() {
   els.checkList.hidden = !detailsAllowed || !showFeedbackDetails;
 
   els.solutionBox.hidden = !revealedSolution;
-  els.solutionBox.querySelector("code").innerHTML = isSqlPractice ? highlightSql(question.solution) : escapeHtml(question.solution);
-  els.practiceResultMeta.textContent = !checked ? "Locked" : resultUnlocked ? `Target ${rowLabel(question.result)}` : "Checked";
+  els.solutionBox.querySelector("code").innerHTML = isSqlPractice ? highlightSql(formatSqlForDisplay(question.solution)) : escapeHtml(question.solution);
+  els.practiceResultMeta.textContent = isSqlPractice ? `Expected ${rowLabel(question.result)}` : !checked ? "Locked" : resultUnlocked ? `Target ${rowLabel(question.result)}` : "Checked";
   renderTable(els.practiceResultTable, question.result);
   els.practiceResultTable.closest(".practice-result").hidden = !resultUnlocked;
 
